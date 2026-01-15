@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>映画レコメンドシステム</title>
+</head>
+<body>
+    <h1>好きな映画を3つ選んでください</h1>
+    <div id="movie-selector">
+        {% for movie in movies %}
+        <label>
+            <input type="checkbox" class="movie-cb" value="{{ movie.movieId }}"> {{ movie.title }}
+        </label><br>
+        {% endfor %}
+    </div>
+    <button onclick="getRecommendations()">オススメを表示</button>
+
+    <div id="results" style="margin-top:20px;">
+        <h2>オススメ映画</h2>
+        <ul id="recommend-list"></ul>
+    </div>
+
+    <script>
+        async function getRecommendations() {
+            const checkboxes = document.querySelectorAll('.movie-cb:checked');
+            const selectedIds = Array.from(checkboxes).map(cb => cb.value);
+
+            const response = await fetch('/recommend', {
+                method: 'POST',
+                headers: {'Content-Type': 'application/json'},
+                body: JSON.stringify({movie_ids: selectedIds})
+            });
+            
+            const data = await response.json();
+            const list = document.getElementById('recommend-list');
+            list.innerHTML = '';
+            data.forEach(m => {
+                const li = document.createElement('li');
+                li.textContent = m.title;
+                list.appendChild(li);
+            });
+        }
+    </script>
+</body>
+</html>
